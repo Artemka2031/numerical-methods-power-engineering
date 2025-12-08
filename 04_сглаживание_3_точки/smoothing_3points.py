@@ -1,46 +1,46 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-!3;06820=85 40==KE ?> 3 B>G:0<
->:0;L=>5 A3;06820=85 A 8A?>;L7>20=85< A:>;L7OI53> >:=0 87 3 B>G5:
+Сглаживание данных по 3 точкам
+Локальное сглаживание с использованием скользящего окна из 3 точек
 """
 
 import math
 
 
-# === ""'!/ '!", ===
+# === МАТЕМАТИЧЕСКАЯ ЧАСТЬ ===
 
 def smooth_3points(y_points):
     """
-    !3;06820=85 40==KE <5B>4>< A:>;L7OI53> A@54=53> ?> 3 B>G:0<
+    Сглаживание данных методом скользящего среднего по 3 точкам
 
-    ;O :064>9 2=CB@5==59 B>G:8 i 2KG8A;O5BAO A@54=55:
+    Для каждой внутренней точки i вычисляется среднее:
     y_smoothed[i] = (y[i-1] + y[i] + y[i+1]) / 3
 
-    @0=8G=K5 B>G:8 >AB0NBAO 157 87<5=5=89
+    Граничные точки остаются без изменений
 
-    @3C<5=BK:
-        y_points: A?8A>: 7=0G5=89 4;O A3;06820=8O
+    Аргументы:
+        y_points: список значений для сглаживания
 
-    >72@0I05B:
-        !?8A>: A3;065==KE 7=0G5=89
+    Возвращает:
+        Список сглаженных значений
     """
     n = len(y_points)
 
     if n < 3:
-        return y_points[:]  # 54>AB0B>G=> B>G5: 4;O A3;06820=8O
+        return y_points[:]  # Недостаточно точек для сглаживания
 
     smoothed = [0.0] * n
 
-    # 5@20O B>G:0 >AB0QBAO 157 87<5=5=89
+    # Первая точка остаётся без изменений
     smoothed[0] = y_points[0]
 
-    # !3;06820=85 2=CB@5==8E B>G5:
+    # Сглаживание внутренних точек
     for i in range(1, n - 1):
-        # !@54=55 0@8D<5B8G5A:>5 B@QE A>A54=8E B>G5:
+        # Среднее арифметическое трёх соседних точек
         smoothed[i] = (y_points[i - 1] + y_points[i] + y_points[i + 1]) / 3.0
 
-    # >A;54=OO B>G:0 >AB0QBAO 157 87<5=5=89
+    # Последняя точка остаётся без изменений
     smoothed[n - 1] = y_points[n - 1]
 
     return smoothed
@@ -48,15 +48,15 @@ def smooth_3points(y_points):
 
 def smooth_3points_weighted(y_points, weight_center=0.5):
     """
-    725H5==>5 A3;06820=85 ?> 3 B>G:0<
+    Взвешенное сглаживание по 3 точкам
 
     y_smoothed[i] = w*y[i] + (1-w)/2*(y[i-1] + y[i+1])
 
-    345 w - 25A F5=B@0;L=>9 B>G:8 (?> C<>;G0=8N 0.5)
+    где w - вес центральной точки (по умолчанию 0.5)
 
-    @3C<5=BK:
-        y_points: A?8A>: 7=0G5=89
-        weight_center: 25A F5=B@0;L=>9 B>G:8 (>B 0 4> 1)
+    Аргументы:
+        y_points: список значений
+        weight_center: вес центральной точки (от 0 до 1)
     """
     n = len(y_points)
 
@@ -77,21 +77,21 @@ def smooth_3points_weighted(y_points, weight_center=0.5):
     return smoothed
 
 
-# === !,+ " $! ===
+# === КОНСОЛЬНЫЙ ИНТЕРФЕЙС ===
 
 def print_header():
     print("=" * 60)
-    print("! +%  3 "'".center(60))
+    print("СГЛАЖИВАНИЕ ДАННЫХ ПО 3 ТОЧКАМ".center(60))
     print("=" * 60)
     print()
 
 
 def demo_mode():
-    """5<>=AB@0F8O: A3;06820=85 70HC<;Q==>3> A8=CA0"""
-    print("5<>=AB@0F8O: A3;06820=85 sin(x) A HC<><")
+    """Демонстрация: сглаживание зашумлённого синуса"""
+    print("Демонстрация: сглаживание sin(x) с шумом")
     print()
 
-    # 5=5@8@C5< 40==K5: A8=CA A =51>;LH8< HC<><
+    # Генерируем данные: синус с небольшим шумом
     x_points = [i * 0.3 for i in range(15)]
     y_points = [math.sin(x) + 0.1 * math.sin(10 * x) for x in x_points]
 
@@ -101,47 +101,47 @@ def demo_mode():
 def main():
     print_header()
 
-    print("K15@8B5 @568<:")
-    print("1. 25AB8 A2>8 40==K5")
-    print("2. 5<>=AB@0F8>==K9 ?@8<5@")
+    print("Выберите режим:")
+    print("1. Ввести свои данные")
+    print("2. Демонстрационный пример")
 
-    choice = input("\nK1>@ (1/2): ").strip()
+    choice = input("\nВыбор (1/2): ").strip()
     print()
 
     if choice == '2':
         x_points, y_points = demo_mode()
     else:
-        n = int(input(">;8G5AB2> B>G5: (<8=8<C< 3): "))
+        n = int(input("Количество точек (минимум 3): "))
         x_points, y_points = [], []
-        print("\n2548B5 40==K5:")
+        print("\nВведите данные:")
         for i in range(n):
             x = float(input(f"x[{i}] = "))
             y = float(input(f"y[{i}] = "))
             x_points.append(x)
             y_points.append(y)
 
-    print("\n"8? A3;06820=8O:")
-    print("1. 1KG=>5 (@02=K5 25A0)")
-    print("2. 725H5==>5")
+    print("\nТип сглаживания:")
+    print("1. Обычное (равные веса)")
+    print("2. Взвешенное")
 
-    smooth_type = input("K1>@ (1/2): ").strip()
+    smooth_type = input("Выбор (1/2): ").strip()
 
     if smooth_type == '2':
-        weight = float(input("5A F5=B@0;L=>9 B>G:8 (0-1, ?> C<>;G0=8N 0.5): ") or "0.5")
+        weight = float(input("Вес центральной точки (0-1, по умолчанию 0.5): ") or "0.5")
         y_smoothed = smooth_3points_weighted(y_points, weight)
     else:
         y_smoothed = smooth_3points(y_points)
 
     print("\n" + "=" * 60)
-    print(" #,""+".center(60))
+    print("РЕЗУЛЬТАТЫ".center(60))
     print("=" * 60)
-    print(f"\n{'x':>10} {'AE>4=>5':>15} {'!3;065==>5':>15}")
+    print(f"\n{'x':>10} {'Исходное':>15} {'Сглаженное':>15}")
     print("-" * 42)
 
     for i in range(len(x_points)):
         print(f"{x_points[i]:10.4f} {y_points[i]:15.6f} {y_smoothed[i]:15.6f}")
 
-    print("\n!?0A81>!")
+    print("\nСпасибо!")
 
 
 if __name__ == "__main__":

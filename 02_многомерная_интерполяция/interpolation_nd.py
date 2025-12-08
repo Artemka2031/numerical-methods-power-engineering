@@ -1,37 +1,37 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-=>3><5@=0O 8=B5@?>;OF8O (18;8=59=0O 8=B5@?>;OF8O 4;O 2D)
-@>3@0<<0 4;O 8=B5@?>;OF88 7=0G5=89 =0 42C<5@=>9 @53C;O@=>9 A5B:5
+Многомерная интерполяция (билинейная интерполяция для 2D)
+Программа для интерполяции значений на двумерной регулярной сетке
 """
 
 
-# === ""'!/ '!", ===
+# === МАТЕМАТИЧЕСКАЯ ЧАСТЬ ===
 
 def bilinear_interpolation(x, y, grid_x, grid_y, grid_z):
     """
-    8;8=59=0O 8=B5@?>;OF8O =0 @53C;O@=>9 A5B:5
+    Билинейная интерполяция на регулярной сетке
 
-    5B>4: A=0G0;0 8=B5@?>;8@C5< ?> x ?@8 D8:A8@>20==>< y,
-    70B5< ?> y 4;O ?>;CG5=8O 8B>3>2>3> 7=0G5=8O.
+    Метод: сначала интерполируем по x при фиксированном y,
+    затем по y для получения итогового значения.
 
-    $>@<C;0: f(x,y) H (1-t)�[(1-s)�f00 + s�f10] + t�[(1-s)�f01 + s�f11]
-    345 s = (x-x0)/(x1-x0), t = (y-y0)/(y1-y0)
+    Формула: f(x,y) ≈ (1-t)·[(1-s)·f00 + s·f10] + t·[(1-s)·f01 + s·f11]
+    где s = (x-x0)/(x1-x0), t = (y-y0)/(y1-y0)
 
-    @3C<5=BK:
-        x, y: :>>@48=0BK B>G:8 8=B5@?>;OF88
-        grid_x: A?8A>: x-:>>@48=0B A5B:8 [x0, x1, ..., xn]
-        grid_y: A?8A>: y-:>>@48=0B A5B:8 [y0, y1, ..., ym]
-        grid_z: 42C<5@=K9 <0AA82 7=0G5=89 [[z00, z01, ...], [z10, z11, ...], ...]
+    Аргументы:
+        x, y: координаты точки интерполяции
+        grid_x: список x-координат сетки [x0, x1, ..., xn]
+        grid_y: список y-координат сетки [y0, y1, ..., ym]
+        grid_z: двумерный массив значений [[z00, z01, ...], [z10, z11, ...], ...]
 
-    >72@0I05B:
-        =B5@?>;8@>20==>5 7=0G5=85
+    Возвращает:
+        Интерполированное значение
     """
-    # 0E>48< 8=45:AK 1;8609H8E C7;>2 A5B:8
+    # Находим индексы ближайших узлов сетки
     i = find_interval(x, grid_x)
     j = find_interval(y, grid_y)
 
-    # @0=8G=K5 A;CG08
+    # Граничные случаи
     if i < 0:
         i = 0
     if i >= len(grid_x) - 1:
@@ -42,26 +42,26 @@ def bilinear_interpolation(x, y, grid_x, grid_y, grid_z):
     if j >= len(grid_y) - 1:
         j = len(grid_y) - 2
 
-    # >>@48=0BK C3;>2 OG59:8
+    # Координаты углов ячейки
     x0, x1 = grid_x[i], grid_x[i + 1]
     y0, y1 = grid_y[j], grid_y[j + 1]
 
-    # =0G5=8O 2 C3;0E
+    # Значения в углах
     z00 = grid_z[i][j]      # (x0, y0)
     z10 = grid_z[i + 1][j]  # (x1, y0)
     z01 = grid_z[i][j + 1]  # (x0, y1)
     z11 = grid_z[i + 1][j + 1]  # (x1, y1)
 
-    # >@<8@>20==K5 :>>@48=0BK 2=CB@8 OG59:8 [0, 1]
+    # Нормированные координаты внутри ячейки [0, 1]
     s = (x - x0) / (x1 - x0) if x1 != x0 else 0.0
     t = (y - y0) / (y1 - y0) if y1 != y0 else 0.0
 
-    # 8;8=59=0O 8=B5@?>;OF8O
-    # !=0G0;0 8=B5@?>;OF8O ?> x ?@8 y=y0 8 y=y1
+    # Билинейная интерполяция
+    # Сначала интерполяция по x при y=y0 и y=y1
     z_y0 = (1 - s) * z00 + s * z10
     z_y1 = (1 - s) * z01 + s * z11
 
-    # 0B5< 8=B5@?>;OF8O ?> y
+    # Затем интерполяция по y
     z = (1 - t) * z_y0 + t * z_y1
 
     return z
@@ -69,15 +69,15 @@ def bilinear_interpolation(x, y, grid_x, grid_y, grid_z):
 
 def find_interval(value, grid):
     """
-    >8A: 8=B5@20;0 2 >BA>@B8@>20==>9 A5B:5
+    Поиск интервала в отсортированной сетке
 
-    >72@0I05B 8=45:A i B0:>9, GB> grid[i] <= value < grid[i+1]
+    Возвращает индекс i такой, что grid[i] <= value < grid[i+1]
     """
     for i in range(len(grid) - 1):
         if grid[i] <= value < grid[i + 1]:
             return i
 
-    # A;8 7=0G5=85 70 ?@545;0<8 A5B:8
+    # Если значение за пределами сетки
     if value < grid[0]:
         return -1
     if value >= grid[-1]:
@@ -86,26 +86,26 @@ def find_interval(value, grid):
     return 0
 
 
-# === !,+ " $! ===
+# === КОНСОЛЬНЫЙ ИНТЕРФЕЙС ===
 
 def print_header():
-    """K2>4 703>;>2:0"""
+    """Вывод заголовка"""
     print("=" * 60)
-    print(" / " /&/ (/)".center(60))
+    print("МНОГОМЕРНАЯ ИНТЕРПОЛЯЦИЯ (БИЛИНЕЙНАЯ)".center(60))
     print("=" * 60)
     print()
 
 
 def demo_mode():
-    """5<>=AB@0F8>==K9 ?@8<5@"""
-    print("5<>=AB@0F8O: 8=B5@?>;OF8O DC=:F88 f(x,y) = x� + y�")
+    """Демонстрационный пример"""
+    print("Демонстрация: интерполяция функции f(x,y) = x² + y²")
     print()
 
-    # !5B:0 4x4
+    # Сетка 4x4
     grid_x = [0.0, 1.0, 2.0, 3.0]
     grid_y = [0.0, 1.0, 2.0, 3.0]
 
-    # =0G5=8O DC=:F88 2 C7;0E
+    # Значения функции в узлах
     grid_z = []
     for x in grid_x:
         row = []
@@ -113,10 +113,10 @@ def demo_mode():
             row.append(x*x + y*y)
         grid_z.append(row)
 
-    print("!5B:0 C7;>2:")
+    print("Сетка узлов:")
     print(f"X: {grid_x}")
     print(f"Y: {grid_y}")
-    print("\n=0G5=8O 2 C7;0E:")
+    print("\nЗначения в узлах:")
     for i, x in enumerate(grid_x):
         print(f"x={x}: {grid_z[i]}")
 
@@ -124,21 +124,21 @@ def demo_mode():
 
 
 def input_grid():
-    """2>4 A5B:8 >B ?>;L7>20B5;O"""
-    print("2>4 ?0@0<5B@>2 A5B:8")
+    """Ввод сетки от пользователя"""
+    print("Ввод параметров сетки")
     print("-" * 40)
 
     while True:
         try:
-            nx = int(input(">;8G5AB2> C7;>2 ?> X (<8=8<C< 2): "))
-            ny = int(input(">;8G5AB2> C7;>2 ?> Y (<8=8<C< 2): "))
+            nx = int(input("Количество узлов по X (минимум 2): "))
+            ny = int(input("Количество узлов по Y (минимум 2): "))
             if nx >= 2 and ny >= 2:
                 break
-            print("H81:0: =C6=> <8=8<C< 2 C7;0 ?> :064>9 >A8!")
+            print("Ошибка: нужно минимум 2 узла по каждой оси!")
         except ValueError:
-            print("H81:0: 22548B5 F5;K5 G8A;0!")
+            print("Ошибка: введите целые числа!")
 
-    print("\n2548B5 :>>@48=0BK C7;>2 ?> X:")
+    print("\nВведите координаты узлов по X:")
     grid_x = []
     for i in range(nx):
         while True:
@@ -147,9 +147,9 @@ def input_grid():
                 grid_x.append(x)
                 break
             except ValueError:
-                print("H81:0: 22548B5 G8A;>!")
+                print("Ошибка: введите число!")
 
-    print("\n2548B5 :>>@48=0BK C7;>2 ?> Y:")
+    print("\nВведите координаты узлов по Y:")
     grid_y = []
     for i in range(ny):
         while True:
@@ -158,9 +158,9 @@ def input_grid():
                 grid_y.append(y)
                 break
             except ValueError:
-                print("H81:0: 22548B5 G8A;>!")
+                print("Ошибка: введите число!")
 
-    print("\n2548B5 7=0G5=8O 2 C7;0E A5B:8:")
+    print("\nВведите значения в узлах сетки:")
     grid_z = []
     for i in range(nx):
         row = []
@@ -171,21 +171,21 @@ def input_grid():
                     row.append(z)
                     break
                 except ValueError:
-                    print("H81:0: 22548B5 G8A;>!")
+                    print("Ошибка: введите число!")
         grid_z.append(row)
 
     return grid_x, grid_y, grid_z
 
 
 def main():
-    """;02=0O DC=:F8O"""
+    """Главная функция"""
     print_header()
 
-    print("K15@8B5 @568<:")
-    print("1. 25AB8 A2>8 40==K5")
-    print("2. 5<>=AB@0F8>==K9 ?@8<5@")
+    print("Выберите режим:")
+    print("1. Ввести свои данные")
+    print("2. Демонстрационный пример")
 
-    choice = input("\nK1>@ (1/2): ").strip()
+    choice = input("\nВыбор (1/2): ").strip()
     print()
 
     if choice == '2':
@@ -194,11 +194,11 @@ def main():
         grid_x, grid_y, grid_z = input_grid()
 
     print("\n" + "=" * 60)
-    print("" /&/ '".center(60))
+    print("ИНТЕРПОЛЯЦИЯ ЗНАЧЕНИЙ".center(60))
     print("=" * 60)
 
     while True:
-        print("\n2548B5 :>>@48=0BK 4;O 8=B5@?>;OF88 (8;8 'q' 4;O 2KE>40):")
+        print("\nВведите координаты для интерполяции (или 'q' для выхода):")
         user_input = input("x = ").strip()
 
         if user_input.lower() == 'q':
@@ -209,14 +209,14 @@ def main():
             y = float(input("y = "))
 
             z = bilinear_interpolation(x, y, grid_x, grid_y, grid_z)
-            print(f"\nf({x}, {y}) H {z:.6f}")
+            print(f"\nf({x}, {y}) ≈ {z:.6f}")
 
         except ValueError:
-            print("H81:0: 22548B5 G8A;0!")
+            print("Ошибка: введите числа!")
         except Exception as e:
-            print(f"H81:0: {e}")
+            print(f"Ошибка: {e}")
 
-    print("\n!?0A81> 70 8A?>;L7>20=85 ?@>3@0<<K!")
+    print("\nСпасибо за использование программы!")
 
 
 if __name__ == "__main__":

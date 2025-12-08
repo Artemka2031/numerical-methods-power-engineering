@@ -1,40 +1,40 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
->8A: B>G:8 ?5@5A5G5=8O 42CE DC=:F89
- 5H5=85 C@02=5=8O f(x) = g(x) <5B>4>< 18A5:F88
+Поиск точки пересечения двух функций
+Решение уравнения f(x) = g(x) методом бисекции
 """
 
 import math
 
 
-# === ""'!/ '!", ===
+# === МАТЕМАТИЧЕСКАЯ ЧАСТЬ ===
 
 def find_intersection(f, g, a, b, tol=1e-6, max_iter=100):
     """
-    >8A: B>G:8 ?5@5A5G5=8O 42CE DC=:F89 f(x) 8 g(x)
+    Поиск точки пересечения двух функций f(x) и g(x)
 
-    !2>48BAO : @5H5=8N C@02=5=8O f(x) - g(x) = 0 <5B>4>< 18A5:F88
+    Сводится к решению уравнения f(x) - g(x) = 0 методом бисекции
 
-    @3C<5=BK:
-        f, g: 425 DC=:F88
-        a, b: 3@0=8FK >B@57:0 ?>8A:0
-        tol: B@51C5<0O B>G=>ABL
-        max_iter: <0:A8<0;L=>5 G8A;> 8B5@0F89
+    Аргументы:
+        f, g: две функции
+        a, b: границы отрезка поиска
+        tol: требуемая точность
+        max_iter: максимальное число итераций
 
-    >72@0I05B:
-        x: B>G:0 ?5@5A5G5=8O
-        iterations: :>;8G5AB2> 8B5@0F89
+    Возвращает:
+        x: точка пересечения
+        iterations: количество итераций
     """
-    # ?@545;O5< @07=>AB=CN DC=:F8N
+    # Определяем разностную функцию
     h = lambda x: f(x) - g(x)
 
     ha = h(a)
     hb = h(b)
 
-    # @>25@:0 CA;>28O
+    # Проверка условия
     if ha * hb > 0:
-        raise ValueError("$C=:F88 =5 ?5@5A5:0NBAO =0 40==>< >B@57:5 8;8 5ABL GQB=>5 G8A;> ?5@5A5G5=89")
+        raise ValueError("Функции не пересекаются на данном отрезке или есть чётное число пересечений")
 
     iteration = 0
 
@@ -57,34 +57,34 @@ def find_intersection(f, g, a, b, tol=1e-6, max_iter=100):
     return (a + b) / 2.0, iteration
 
 
-# === !,+ " $! ===
+# === КОНСОЛЬНЫЙ ИНТЕРФЕЙС ===
 
 def print_header():
     print("=" * 70)
-    print("! "'  !'/ #% $#&".center(70))
+    print("ПОИСК ТОЧКИ ПЕРЕСЕЧЕНИЯ ДВУХ ФУНКЦИЙ".center(70))
     print("=" * 70)
     print()
 
 
 def demo_mode():
-    """5<>=AB@0F8>==K5 ?@8<5@K"""
+    """Демонстрационные примеры"""
     examples = {
         '1': {
-            'name': 'sin(x) 8 cos(x)',
+            'name': 'sin(x) и cos(x)',
             'f': lambda x: math.sin(x),
             'g': lambda x: math.cos(x),
             'interval': (0, math.pi/2),
             'exact': math.pi/4
         },
         '2': {
-            'name': 'x� 8 2x',
+            'name': 'x² и 2x',
             'f': lambda x: x**2,
             'g': lambda x: 2*x,
             'interval': (0, 3),
             'exact': 2.0
         },
         '3': {
-            'name': 'e^x 8 3x',
+            'name': 'e^x и 3x',
             'f': lambda x: math.exp(x),
             'g': lambda x: 3*x,
             'interval': (0, 2),
@@ -92,11 +92,11 @@ def demo_mode():
         }
     }
 
-    print("K15@8B5 ?@8<5@:")
+    print("Выберите пример:")
     for key, value in examples.items():
         print(f"{key}. {value['name']}")
 
-    choice = input("\nK1>@: ").strip()
+    choice = input("\nВыбор: ").strip()
 
     if choice in examples:
         ex = examples[choice]
@@ -107,20 +107,20 @@ def demo_mode():
 
 
 def create_simple_function(func_type, params):
-    """!>740=85 ?@>AB>9 DC=:F88 ?> B8?C 8 ?0@0<5B@0<"""
-    if func_type == '1':  # ?>;8=><
+    """Создание простой функции по типу и параметрам"""
+    if func_type == '1':  # полином
         a, b, c = params
-        return lambda x: a*x**2 + b*x + c, f"{a}x� + {b}x + {c}"
-    elif func_type == '2':  # ;8=59=0O
+        return lambda x: a*x**2 + b*x + c, f"{a}x² + {b}x + {c}"
+    elif func_type == '2':  # линейная
         k, b = params[0], params[1]
         return lambda x: k*x + b, f"{k}x + {b}"
-    elif func_type == '3':  # M:A?>=5=B0
+    elif func_type == '3':  # экспонента
         k = params[0]
         return lambda x: math.exp(k*x), f"e^({k}x)"
-    elif func_type == '4':  # A8=CA
+    elif func_type == '4':  # синус
         k = params[0]
         return lambda x: math.sin(k*x), f"sin({k}x)"
-    elif func_type == '5':  # :>A8=CA
+    elif func_type == '5':  # косинус
         k = params[0]
         return lambda x: math.cos(k*x), f"cos({k}x)"
     else:
@@ -128,16 +128,16 @@ def create_simple_function(func_type, params):
 
 
 def custom_mode():
-    """>;L7>20B5;LA:89 @568<"""
-    print("\n"8?K DC=:F89:")
-    print("1. >;8=><: ax� + bx + c")
-    print("2. 8=59=0O: kx + b")
-    print("3. -:A?>=5=B0: e^(kx)")
-    print("4. !8=CA: sin(kx)")
-    print("5. >A8=CA: cos(kx)")
+    """Пользовательский режим"""
+    print("\nТипы функций:")
+    print("1. Полином: ax² + bx + c")
+    print("2. Линейная: kx + b")
+    print("3. Экспонента: e^(kx)")
+    print("4. Синус: sin(kx)")
+    print("5. Косинус: cos(kx)")
 
-    print("\n5@20O DC=:F8O f(x):")
-    type1 = input(""8? (1-5): ").strip()
+    print("\nПервая функция f(x):")
+    type1 = input("Тип (1-5): ").strip()
 
     if type1 == '1':
         a = float(input("a = "))
@@ -154,8 +154,8 @@ def custom_mode():
     else:
         f, f_name = lambda x: x, "x"
 
-    print("\nB>@0O DC=:F8O g(x):")
-    type2 = input(""8? (1-5): ").strip()
+    print("\nВторая функция g(x):")
+    type2 = input("Тип (1-5): ").strip()
 
     if type2 == '1':
         a = float(input("a = "))
@@ -170,10 +170,10 @@ def custom_mode():
         k = float(input("k = "))
         g, g_name = create_simple_function(type2, [k])
     else:
-        g, g_name = lambda x: x**2, "x�"
+        g, g_name = lambda x: x**2, "x²"
 
-    a = float(input("\n0G0;> >B@57:0 a: "))
-    b = float(input(">=5F >B@57:0 b: "))
+    a = float(input("\nНачало отрезка a: "))
+    b = float(input("Конец отрезка b: "))
 
     name = f"{f_name} = {g_name}"
 
@@ -183,11 +183,11 @@ def custom_mode():
 def main():
     print_header()
 
-    print("K15@8B5 @568<:")
-    print("1. 5<>=AB@0F8>==K5 ?@8<5@K")
-    print("2. >;L7>20B5;LA:85 DC=:F88")
+    print("Выберите режим:")
+    print("1. Демонстрационные примеры")
+    print("2. Пользовательские функции")
 
-    choice = input("\nK1>@ (1/2): ").strip()
+    choice = input("\nВыбор (1/2): ").strip()
     print()
 
     if choice == '1':
@@ -197,32 +197,32 @@ def main():
 
     a, b = interval
 
-    tol = float(input("\n">G=>ABL (?> C<>;G0=8N 1e-6): ") or "1e-6")
+    tol = float(input("\nТочность (по умолчанию 1e-6): ") or "1e-6")
 
     print("\n" + "=" * 70)
-    print(" #,""".center(70))
+    print("РЕЗУЛЬТАТ".center(70))
     print("=" * 70)
-    print(f"\n#@02=5=85: {name}")
-    print(f"B@57>: ?>8A:0: [{a:.4f}, {b:.4f}]")
+    print(f"\nУравнение: {name}")
+    print(f"Отрезок поиска: [{a:.4f}, {b:.4f}]")
 
     try:
         x, iterations = find_intersection(f, g, a, b, tol)
 
-        print(f"\n">G:0 ?5@5A5G5=8O: x H {x:.10f}")
-        print(f"f(x) H {f(x):.10f}")
-        print(f"g(x) H {g(x):.10f}")
-        print(f" 07=>ABL |f(x) - g(x)| H {abs(f(x) - g(x)):.10e}")
-        print(f"B5@0F89: {iterations}")
+        print(f"\nТочка пересечения: x ≈ {x:.10f}")
+        print(f"f(x) ≈ {f(x):.10f}")
+        print(f"g(x) ≈ {g(x):.10f}")
+        print(f"Разность |f(x) - g(x)| ≈ {abs(f(x) - g(x)):.10e}")
+        print(f"Итераций: {iterations}")
 
         if exact is not None:
             error = abs(x - exact)
-            print(f"\n">G=>5 7=0G5=85: {exact:.10f}")
-            print(f"H81:0: {error:.10e}")
+            print(f"\nТочное значение: {exact:.10f}")
+            print(f"Ошибка: {error:.10e}")
 
     except ValueError as e:
-        print(f"\nH81:0: {e}")
+        print(f"\nОшибка: {e}")
 
-    print("\n!?0A81>!")
+    print("\nСпасибо!")
 
 
 if __name__ == "__main__":

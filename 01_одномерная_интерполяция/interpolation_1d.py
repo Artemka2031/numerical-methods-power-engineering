@@ -1,31 +1,31 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-4=><5@=0O 8=B5@?>;OF8O <5B>4>< 03@0=60
-@>3@0<<0 4;O ?>AB@>5=8O 8=B5@?>;OF8>==>3> ?>;8=><0 G5@57 7040==K5 B>G:8
+Одномерная интерполяция методом Лагранжа
+Программа для построения интерполяционного полинома через заданные точки
 """
 
 import math
 
 
-# === ""'!/ '!", (@5H5=85 7040G8) ===
+# === МАТЕМАТИЧЕСКАЯ ЧАСТЬ (решение задачи) ===
 
 def lagrange_basis(x, x_points, i):
     """
-    KG8A;5=85 1078A=>3> ?>;8=><0 03@0=60 L_i(x)
+    Вычисление базисного полинома Лагранжа L_i(x)
 
-    078A=K9 ?>;8=>< @025= 1 2 B>G:5 x_i 8 0 2> 2A5E >AB0;L=KE C7;0E.
-    $>@<C;0: L_i(x) = ?@>872545=85[(x - x_j) / (x_i - x_j)] 4;O 2A5E j != i
+    Базисный полином равен 1 в точке x_i и 0 во всех остальных узлах.
+    Формула: L_i(x) = произведение[(x - x_j) / (x_i - x_j)] для всех j != i
 
-    @3C<5=BK:
-        x: B>G:0, 2 :>B>@>9 2KG8A;O5BAO 7=0G5=85
-        x_points: A?8A>: C7;>2 8=B5@?>;OF88 [x_0, x_1, ..., x_n]
-        i: 8=45:A 1078A=>3> ?>;8=><0
+    Аргументы:
+        x: точка, в которой вычисляется значение
+        x_points: список узлов интерполяции [x_0, x_1, ..., x_n]
+        i: индекс базисного полинома
     """
     result = 1.0
     x_i = x_points[i]
 
-    # 5@5<=>605< 2A5 A><=>68B5;8 (x - x_j) / (x_i - x_j) 4;O j != i
+    # Перемножаем все сомножители (x - x_j) / (x_i - x_j) для j != i
     for j in range(len(x_points)):
         if j != i:
             x_j = x_points[j]
@@ -36,32 +36,32 @@ def lagrange_basis(x, x_points, i):
 
 def lagrange_interpolation(x, x_points, y_points):
     """
-    =B5@?>;OF8O <5B>4>< 03@0=60
+    Интерполяция методом Лагранжа
 
-    !B@>8< ?>;8=>< P(x) = AC<<0[y_i * L_i(x)] 4;O i >B 0 4> n,
-    345 L_i(x) - 1078A=K5 ?>;8=><K 03@0=60
+    Строим полином P(x) = сумма[y_i * L_i(x)] для i от 0 до n,
+    где L_i(x) - базисные полиномы Лагранжа
 
-    -B>B ?>;8=>< AB5?5=8 =5 2KH5 n ?@>E>48B G5@57 2A5 7040==K5 B>G:8.
+    Этот полином степени не выше n проходит через все заданные точки.
 
-    @3C<5=BK:
-        x: B>G:0, 2 :>B>@>9 =C6=> 2KG8A;8BL 7=0G5=85 ?>;8=><0
-        x_points: A?8A>: :>>@48=0B x C7;>2 8=B5@?>;OF88
-        y_points: A?8A>: :>>@48=0B y C7;>2 8=B5@?>;OF88
+    Аргументы:
+        x: точка, в которой нужно вычислить значение полинома
+        x_points: список координат x узлов интерполяции
+        y_points: список координат y узлов интерполяции
 
-    >72@0I05B:
-        =0G5=85 8=B5@?>;OF8>==>3> ?>;8=><0 2 B>G:5 x
+    Возвращает:
+        Значение интерполяционного полинома в точке x
     """
     if len(x_points) != len(y_points):
-        raise ValueError(">;8G5AB2> x 8 y :>>@48=0B 4>;6=> A>2?040BL")
+        raise ValueError("Количество x и y координат должно совпадать")
 
     if len(x_points) < 2:
-        raise ValueError("C6=> <8=8<C< 2 B>G:8 4;O 8=B5@?>;OF88")
+        raise ValueError("Нужно минимум 2 точки для интерполяции")
 
     result = 0.0
 
-    # !C<<8@C5< 2:;04K 2A5E 1078A=KE ?>;8=><>2
+    # Суммируем вклады всех базисных полиномов
     for i in range(len(x_points)):
-        # :;04 i-3> C7;0: y_i * L_i(x)
+        # Вклад i-го узла: y_i * L_i(x)
         result += y_points[i] * lagrange_basis(x, x_points, i)
 
     return result
@@ -69,26 +69,26 @@ def lagrange_interpolation(x, x_points, y_points):
 
 def interpolate_range(x_points, y_points, x_start, x_end, num_points):
     """
-    KG8A;5=85 7=0G5=89 8=B5@?>;OF8>==>3> ?>;8=><0 =0 >B@57:5
+    Вычисление значений интерполяционного полинома на отрезке
 
-    @3C<5=BK:
-        x_points, y_points: C7;K 8=B5@?>;OF88
-        x_start, x_end: 3@0=8FK >B@57:0
-        num_points: :>;8G5AB2> B>G5: 4;O 2KG8A;5=8O
+    Аргументы:
+        x_points, y_points: узлы интерполяции
+        x_start, x_end: границы отрезка
+        num_points: количество точек для вычисления
 
-    >72@0I05B:
-        20 A?8A:0: x-:>>@48=0BK 8 A>>B25BAB2CNI85 y-7=0G5=8O
+    Возвращает:
+        Два списка: x-координаты и соответствующие y-значения
     """
     x_values = []
     y_values = []
 
-    # KG8A;O5< H03
+    # Вычисляем шаг
     if num_points <= 1:
         num_points = 2
 
     step = (x_end - x_start) / (num_points - 1)
 
-    # KG8A;O5< 7=0G5=8O ?>;8=><0 2 B>G:0E
+    # Вычисляем значения полинома в точках
     for i in range(num_points):
         x = x_start + i * step
         y = lagrange_interpolation(x, x_points, y_points)
@@ -98,34 +98,34 @@ def interpolate_range(x_points, y_points, x_start, x_end, num_points):
     return x_values, y_values
 
 
-# === !,+ " $! ===
+# === КОНСОЛЬНЫЙ ИНТЕРФЕЙС ===
 
 def print_header():
-    """K2>4 703>;>2:0 ?@>3@0<<K"""
+    """Вывод заголовка программы"""
     print("=" * 60)
-    print(" / " /&/ "  ".center(60))
+    print("ОДНОМЕРНАЯ ИНТЕРПОЛЯЦИЯ МЕТОДОМ ЛАГРАНЖА".center(60))
     print("=" * 60)
     print()
 
 
 def input_points():
-    """2>4 C7;>2 8=B5@?>;OF88 >B ?>;L7>20B5;O"""
-    print("2>4 C7;>2 8=B5@?>;OF88")
+    """Ввод узлов интерполяции от пользователя"""
+    print("Ввод узлов интерполяции")
     print("-" * 40)
 
     while True:
         try:
-            n = int(input("2548B5 :>;8G5AB2> B>G5: (<8=8<C< 2): "))
+            n = int(input("Введите количество точек (минимум 2): "))
             if n >= 2:
                 break
-            print("H81:0: =C6=> <8=8<C< 2 B>G:8!")
+            print("Ошибка: нужно минимум 2 точки!")
         except ValueError:
-            print("H81:0: 22548B5 F5;>5 G8A;>!")
+            print("Ошибка: введите целое число!")
 
     x_points = []
     y_points = []
 
-    print("\n2548B5 :>>@48=0BK B>G5::")
+    print("\nВведите координаты точек:")
     for i in range(n):
         while True:
             try:
@@ -135,22 +135,22 @@ def input_points():
                 y_points.append(y)
                 break
             except ValueError:
-                print("H81:0: 22548B5 G8A;0!")
+                print("Ошибка: введите числа!")
 
     return x_points, y_points
 
 
 def demo_mode():
-    """5<>=AB@0F8>==K9 @568< A ?@54CAB0=>2;5==K<8 40==K<8"""
-    print("5<>=AB@0F8>==K9 ?@8<5@:")
-    print("=B5@?>;OF8O DC=:F88 f(x) = sin(x) =0 >B@57:5 [0, �]")
+    """Демонстрационный режим с предустановленными данными"""
+    print("Демонстрационный пример:")
+    print("Интерполяция функции f(x) = sin(x) на отрезке [0, π]")
     print()
 
-    # #7;K 8=B5@?>;OF88: @02=><5@=0O A5B:0
+    # Узлы интерполяции: равномерная сетка
     x_points = [0, math.pi/4, math.pi/2, 3*math.pi/4, math.pi]
     y_points = [math.sin(x) for x in x_points]
 
-    print("#7;K 8=B5@?>;OF88:")
+    print("Узлы интерполяции:")
     for i in range(len(x_points)):
         print(f"  ({x_points[i]:.4f}, {y_points[i]:.4f})")
 
@@ -158,14 +158,14 @@ def demo_mode():
 
 
 def main():
-    """;02=0O DC=:F8O ?@>3@0<<K"""
+    """Главная функция программы"""
     print_header()
 
-    print("K15@8B5 @568< @01>BK:")
-    print("1. 25AB8 A2>8 40==K5")
-    print("2. 5<>=AB@0F8>==K9 ?@8<5@")
+    print("Выберите режим работы:")
+    print("1. Ввести свои данные")
+    print("2. Демонстрационный пример")
 
-    choice = input("\nK1>@ (1/2): ").strip()
+    choice = input("\nВыбор (1/2): ").strip()
     print()
 
     if choice == '2':
@@ -174,12 +174,12 @@ def main():
         x_points, y_points = input_points()
 
     print("\n" + "=" * 60)
-    print(" #,""+ " /&".center(60))
+    print("РЕЗУЛЬТАТЫ ИНТЕРПОЛЯЦИИ".center(60))
     print("=" * 60)
 
-    # KG8A;5=85 2 ?@>872>;L=>9 B>G:5
+    # Вычисление в произвольной точке
     while True:
-        print("\n2548B5 B>G:C x 4;O 8=B5@?>;OF88 (8;8 'q' 4;O 2KE>40): ", end='')
+        print("\nВведите точку x для интерполяции (или 'q' для выхода): ", end='')
         user_input = input().strip()
 
         if user_input.lower() == 'q':
@@ -190,11 +190,11 @@ def main():
             y = lagrange_interpolation(x, x_points, y_points)
             print(f"P({x}) = {y:.6f}")
         except ValueError:
-            print("H81:0: 22548B5 G8A;> 8;8 'q' 4;O 2KE>40")
+            print("Ошибка: введите число или 'q' для выхода")
         except Exception as e:
-            print(f"H81:0: {e}")
+            print(f"Ошибка: {e}")
 
-    print("\n!?0A81> 70 8A?>;L7>20=85 ?@>3@0<<K!")
+    print("\nСпасибо за использование программы!")
 
 
 if __name__ == "__main__":

@@ -1,30 +1,30 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-'8A;5==>5 8=B53@8@>20=85
-KG8A;5=85 >?@545;Q==KE 8=B53@0;>2 <5B>40<8 B@0?5F89 8 !8<?A>=0
+Численное интегрирование
+Вычисление определённых интегралов методами трапеций и Симпсона
 """
 
 import math
 
 
-# === ""'!/ '!", ===
+# === МАТЕМАТИЧЕСКАЯ ЧАСТЬ ===
 
 def trapezoidal_rule(x_points, y_points):
     """
-    5B>4 B@0?5F89 4;O 2KG8A;5=8O 8=B53@0;0
+    Метод трапеций для вычисления интеграла
 
-    $>@<C;0: +f(x)dx H h/2 * [f(x�) + 2*f(x�) + 2*f(x�) + ... + 2*f(x���) + f(x�)]
+    Формула: ∫f(x)dx ≈ h/2 * [f(x₀) + 2*f(x₁) + 2*f(x₂) + ... + 2*f(xₙ₋₁) + f(xₙ)]
 
-    5><5B@8G5A:8: AC<<0 ?;>I0459 B@0?5F89 ?>4 :@82>9
-    >3@5H=>ABL: O(h�)
+    Геометрически: сумма площадей трапеций под кривой
+    Погрешность: O(h²)
 
-    @3C<5=BK:
-        x_points: C7;K @07185=8O
-        y_points: 7=0G5=8O DC=:F88 2 C7;0E
+    Аргументы:
+        x_points: узлы разбиения
+        y_points: значения функции в узлах
 
-    >72@0I05B:
-        @81;86Q==>5 7=0G5=85 8=B53@0;0
+    Возвращает:
+        Приближённое значение интеграла
     """
     n = len(x_points)
 
@@ -33,10 +33,10 @@ def trapezoidal_rule(x_points, y_points):
 
     integral = 0.0
 
-    # !C<<8@C5< ?;>I048 B@0?5F89
+    # Суммируем площади трапеций
     for i in range(n - 1):
         h = x_points[i + 1] - x_points[i]
-        # ;>I04L B@0?5F88: h * (y� + y�) / 2
+        # Площадь трапеции: h * (y₁ + y₂) / 2
         integral += h * (y_points[i] + y_points[i + 1]) / 2.0
 
     return integral
@@ -44,40 +44,40 @@ def trapezoidal_rule(x_points, y_points):
 
 def simpsons_rule(x_points, y_points):
     """
-    5B>4 !8<?A>=0 (?0@01>;) 4;O 2KG8A;5=8O 8=B53@0;0
+    Метод Симпсона (парабол) для вычисления интеграла
 
-    $>@<C;0 4;O @02=><5@=>9 A5B:8:
-    +f(x)dx H h/3 * [f(x�) + 4*f(x�) + 2*f(x�) + 4*f(x�) + ... + f(x�)]
+    Формула для равномерной сетки:
+    ∫f(x)dx ≈ h/3 * [f(x₀) + 4*f(x₁) + 2*f(x₂) + 4*f(x₃) + ... + f(xₙ)]
 
-    5B>4 0??@>:A8<8@C5B DC=:F8N ?0@01>;0<8 =0 :064KE 42CE >B@57:0E
-    >3@5H=>ABL: O(ht)
+    Метод аппроксимирует функцию параболами на каждых двух отрезках
+    Погрешность: O(h⁴)
 
-    "@51C5B =5GQB=>5 :>;8G5AB2> C7;>2 (GQB=>5 :>;8G5AB2> >B@57:>2)
+    Требует нечётное количество узлов (чётное количество отрезков)
 
-    @3C<5=BK:
-        x_points: C7;K @07185=8O
-        y_points: 7=0G5=8O DC=:F88 2 C7;0E
+    Аргументы:
+        x_points: узлы разбиения
+        y_points: значения функции в узлах
 
-    >72@0I05B:
-        @81;86Q==>5 7=0G5=85 8=B53@0;0
+    Возвращает:
+        Приближённое значение интеграла
     """
     n = len(x_points)
 
     if n < 3:
-        # 54>AB0B>G=> B>G5:, 8A?>;L7C5< <5B>4 B@0?5F89
+        # Недостаточно точек, используем метод трапеций
         return trapezoidal_rule(x_points, y_points)
 
-    # @>25@O5< @02=><5@=>ABL A5B:8
+    # Проверяем равномерность сетки
     h = x_points[1] - x_points[0]
     is_uniform = all(abs((x_points[i + 1] - x_points[i]) - h) < 1e-10
                      for i in range(n - 1))
 
     if not is_uniform:
-        # ;O =5@02=><5@=>9 A5B:8 8A?>;L7C5< :><?>78B=>5 ?@028;>
+        # Для неравномерной сетки используем композитное правило
         return simpsons_composite(x_points, y_points)
 
-    # A;8 GQB=>5 G8A;> B>G5: (=5GQB=>5 G8A;> >B@57:>2),
-    # ?@8<5=O5< !8<?A>=0 4> ?@54?>A;54=59 B>G:8, ?>A;54=89 >B@57>: - B@0?5F859
+    # Если чётное число точек (нечётное число отрезков),
+    # применяем Симпсона до предпоследней точки, последний отрезок - трапецией
     if n % 2 == 0:
         n_simpson = n - 1
     else:
@@ -85,7 +85,7 @@ def simpsons_rule(x_points, y_points):
 
     integral = y_points[0] + y_points[n_simpson - 1]
 
-    # !C<<8@C5< A :>MDD8F85=B0<8 4 8 2
+    # Суммируем с коэффициентами 4 и 2
     for i in range(1, n_simpson - 1):
         if i % 2 == 1:
             integral += 4 * y_points[i]
@@ -94,7 +94,7 @@ def simpsons_rule(x_points, y_points):
 
     integral *= h / 3.0
 
-    # A;8 >AB0;0AL 5IQ >4=0 B>G:0, 4>102;O5< B@0?5F859
+    # Если осталась ещё одна точка, добавляем трапецией
     if n_simpson < n:
         integral += h * (y_points[n - 2] + y_points[n - 1]) / 2.0
 
@@ -103,24 +103,24 @@ def simpsons_rule(x_points, y_points):
 
 def simpsons_composite(x_points, y_points):
     """
-    ><?>78B=>5 ?@028;> !8<?A>=0 4;O =5@02=><5@=>9 A5B:8
-    @8<5=O5< ?@028;> !8<?A>=0 : :064>9 ?0@5 >B@57:>2
+    Композитное правило Симпсона для неравномерной сетки
+    Применяем правило Симпсона к каждой паре отрезков
     """
     n = len(x_points)
     integral = 0.0
 
     i = 0
     while i < n - 2:
-        # 5@Q< B@8 B>G:8
+        # Берём три точки
         h1 = x_points[i + 1] - x_points[i]
         h2 = x_points[i + 2] - x_points[i + 1]
 
-        # @028;> !8<?A>=0 4;O =5@02=><5@=>9 A5B:8
+        # Правило Симпсона для неравномерной сетки
         integral += (h1 + h2) / 6.0 * (y_points[i] + 4 * y_points[i + 1] + y_points[i + 2])
 
         i += 2
 
-    # A;8 >AB0;0AL >4=0 B>G:0
+    # Если осталась одна точка
     if i == n - 2:
         h = x_points[n - 1] - x_points[n - 2]
         integral += h * (y_points[n - 2] + y_points[n - 1]) / 2.0
@@ -128,19 +128,19 @@ def simpsons_composite(x_points, y_points):
     return integral
 
 
-# === !,+ " $! ===
+# === КОНСОЛЬНЫЙ ИНТЕРФЕЙС ===
 
 def print_header():
     print("=" * 70)
-    print("'! "  ".center(70))
+    print("ЧИСЛЕННОЕ ИНТЕГРИРОВАНИЕ".center(70))
     print("=" * 70)
     print()
 
 
 def demo_mode():
-    """5<>=AB@0F8O: 8=B53@0; sin(x) >B 0 4> �, B>G=>5 7=0G5=85 = 2"""
-    print("5<>=AB@0F8O: 8=B53@0; +sin(x)dx >B 0 4> �")
-    print("">G=>5 7=0G5=85: 2.0")
+    """Демонстрация: интеграл sin(x) от 0 до π, точное значение = 2"""
+    print("Демонстрация: интеграл ∫sin(x)dx от 0 до π")
+    print("Точное значение: 2.0")
     print()
 
     n = 11
@@ -153,19 +153,19 @@ def demo_mode():
 def main():
     print_header()
 
-    print("K15@8B5 @568<:")
-    print("1. 25AB8 A2>8 40==K5")
-    print("2. 5<>=AB@0F8>==K9 ?@8<5@")
+    print("Выберите режим:")
+    print("1. Ввести свои данные")
+    print("2. Демонстрационный пример")
 
-    choice = input("\nK1>@ (1/2): ").strip()
+    choice = input("\nВыбор (1/2): ").strip()
     print()
 
     if choice == '2':
         x_points, y_points, exact_value = demo_mode()
     else:
-        n = int(input(">;8G5AB2> B>G5: (<8=8<C< 2): "))
+        n = int(input("Количество точек (минимум 2): "))
         x_points, y_points = [], []
-        print("\n2548B5 40==K5:")
+        print("\nВведите данные:")
         for i in range(n):
             x = float(input(f"x[{i}] = "))
             y = float(input(f"y[{i}] = "))
@@ -173,32 +173,32 @@ def main():
             y_points.append(y)
         exact_value = None
 
-    print("\n5B>4 8=B53@8@>20=8O:")
-    print("1. 5B>4 B@0?5F89")
-    print("2. 5B>4 !8<?A>=0 (1>;55 B>G=K9)")
+    print("\nМетод интегрирования:")
+    print("1. Метод трапеций")
+    print("2. Метод Симпсона (более точный)")
 
-    method = input("K1>@ (1/2): ").strip()
+    method = input("Выбор (1/2): ").strip()
 
     if method == '1':
         integral = trapezoidal_rule(x_points, y_points)
-        method_name = "5B>4 B@0?5F89"
+        method_name = "Метод трапеций"
     else:
         integral = simpsons_rule(x_points, y_points)
-        method_name = "5B>4 !8<?A>=0"
+        method_name = "Метод Симпсона"
 
     print("\n" + "=" * 70)
-    print(" #,""".center(70))
+    print("РЕЗУЛЬТАТ".center(70))
     print("=" * 70)
     print(f"\n{method_name}")
-    print(f"=B53@0; H {integral:.10f}")
+    print(f"Интеграл ≈ {integral:.10f}")
 
     if exact_value is not None:
         error = abs(integral - exact_value)
-        print(f"">G=>5 7=0G5=85: {exact_value:.10f}")
-        print(f"1A>;NB=0O >H81:0: {error:.10e}")
-        print(f"B=>A8B5;L=0O >H81:0: {error / exact_value * 100:.6f}%")
+        print(f"Точное значение: {exact_value:.10f}")
+        print(f"Абсолютная ошибка: {error:.10e}")
+        print(f"Относительная ошибка: {error / exact_value * 100:.6f}%")
 
-    print("\n!?0A81>!")
+    print("\nСпасибо!")
 
 
 if __name__ == "__main__":
