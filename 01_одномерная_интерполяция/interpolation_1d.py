@@ -6,6 +6,8 @@
 """
 
 import math
+import matplotlib.pyplot as plt
+import os
 
 
 # === МАТЕМАТИЧЕСКАЯ ЧАСТЬ (решение задачи) ===
@@ -98,6 +100,49 @@ def interpolate_range(x_points, y_points, x_start, x_end, num_points):
     return x_values, y_values
 
 
+def plot_interpolation(x_points, y_points, filename='interpolation_plot.png'):
+    """
+    Построение и сохранение графика интерполяции
+
+    Аргументы:
+        x_points, y_points: узлы интерполяции
+        filename: имя файла для сохранения графика
+    """
+    # Определяем диапазон для построения
+    x_min = min(x_points)
+    x_max = max(x_points)
+    margin = (x_max - x_min) * 0.1  # Добавляем 10% отступ
+
+    # Вычисляем значения интерполяционного полинома
+    x_plot, y_plot = interpolate_range(x_points, y_points,
+                                       x_min - margin, x_max + margin, 200)
+
+    # Создаем график
+    plt.figure(figsize=(10, 6))
+
+    # Исходные точки
+    plt.plot(x_points, y_points, 'ro', markersize=8, label='Исходные точки')
+
+    # Интерполяционная кривая
+    plt.plot(x_plot, y_plot, 'b-', linewidth=2, label='Полином Лагранжа')
+
+    plt.xlabel('x', fontsize=12)
+    plt.ylabel('y', fontsize=12)
+    plt.title('Одномерная интерполяция методом Лагранжа', fontsize=14, fontweight='bold')
+    plt.legend(fontsize=10)
+    plt.grid(True, alpha=0.3)
+
+    # Сохраняем график
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    filepath = os.path.join(script_dir, filename)
+    plt.savefig(filepath, dpi=150, bbox_inches='tight')
+    plt.close()
+
+    print(f"\n✓ График сохранён: {filepath}")
+
+    return filepath
+
+
 # === КОНСОЛЬНЫЙ ИНТЕРФЕЙС ===
 
 def print_header():
@@ -172,6 +217,15 @@ def main():
         x_points, y_points = demo_mode()
     else:
         x_points, y_points = input_points()
+
+    # Построение и сохранение графика
+    print("\nПостроение графика...")
+    try:
+        plot_interpolation(x_points, y_points)
+    except Exception as e:
+        print(f"⚠ Ошибка при построении графика: {e}")
+        print("  Возможно, не установлена библиотека matplotlib.")
+        print("  Установите её командой: pip install matplotlib")
 
     print("\n" + "=" * 60)
     print("РЕЗУЛЬТАТЫ ИНТЕРПОЛЯЦИИ".center(60))

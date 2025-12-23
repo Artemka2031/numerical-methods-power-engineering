@@ -6,6 +6,8 @@
 """
 
 import math
+import matplotlib.pyplot as plt
+import os
 
 
 # === МАТЕМАТИЧЕСКАЯ ЧАСТЬ ===
@@ -129,6 +131,65 @@ def evaluate_cubic_spline(x, x_points, coeffs):
     return result
 
 
+def plot_cubic_spline(x_points, y_points, coeffs, filename='cubic_spline_plot.png'):
+    """
+    Построение графика кубического сплайна
+
+    Аргументы:
+        x_points, y_points: узлы интерполяции
+        coeffs: коэффициенты сплайна
+        filename: имя файла для сохранения
+    """
+    # Определяем диапазон
+    x_min = min(x_points)
+    x_max = max(x_points)
+    margin = (x_max - x_min) * 0.05
+
+    # Создаём плотную сетку для построения сплайна
+    x_plot = []
+    y_plot = []
+    num_points_per_segment = 50
+
+    for i in range(len(x_points) - 1):
+        x_start = x_points[i]
+        x_end = x_points[i + 1]
+        for j in range(num_points_per_segment):
+            t = j / num_points_per_segment
+            x = x_start + t * (x_end - x_start)
+            y = evaluate_cubic_spline(x, x_points, coeffs)
+            x_plot.append(x)
+            y_plot.append(y)
+
+    # Добавляем последнюю точку
+    x_plot.append(x_points[-1])
+    y_plot.append(y_points[-1])
+
+    # Создаём график
+    plt.figure(figsize=(10, 6))
+
+    # Исходные точки
+    plt.plot(x_points, y_points, 'ro', markersize=8, label='Исходные точки', zorder=5)
+
+    # Сплайн
+    plt.plot(x_plot, y_plot, 'b-', linewidth=2, label='Кубический сплайн')
+
+    plt.xlabel('x', fontsize=12)
+    plt.ylabel('y', fontsize=12)
+    plt.title('Кубическая сплайн-интерполяция', fontsize=14, fontweight='bold')
+    plt.legend(fontsize=10)
+    plt.grid(True, alpha=0.3)
+
+    # Сохраняем график
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    filepath = os.path.join(script_dir, filename)
+    plt.savefig(filepath, dpi=150, bbox_inches='tight')
+    plt.close()
+
+    print(f"\n✓ График сохранён: {filepath}")
+
+    return filepath
+
+
 # === КОНСОЛЬНЫЙ ИНТЕРФЕЙС ===
 
 def print_header():
@@ -177,6 +238,15 @@ def main():
 
     print("\nВычисление коэффициентов сплайна...")
     coeffs = compute_cubic_spline_coefficients(x_points, y_points)
+
+    # Построение и сохранение графика
+    print("\nПостроение графика...")
+    try:
+        plot_cubic_spline(x_points, y_points, coeffs)
+    except Exception as e:
+        print(f"⚠ Ошибка при построении графика: {e}")
+        print("  Возможно, не установлена библиотека matplotlib.")
+        print("  Установите её командой: pip install matplotlib")
 
     print("\n" + "=" * 60)
     print("ВЫЧИСЛЕНИЕ ЗНАЧЕНИЙ".center(60))
