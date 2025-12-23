@@ -5,6 +5,11 @@
 Программа для интерполяции значений на двумерной регулярной сетке
 """
 
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
+import numpy as np
+import os
+
 
 # === МАТЕМАТИЧЕСКАЯ ЧАСТЬ ===
 
@@ -84,6 +89,72 @@ def find_interval(value, grid):
         return len(grid) - 1
 
     return 0
+
+
+def plot_bilinear_interpolation(grid_x, grid_y, grid_z, filename='interpolation_2d_plot.png'):
+    """
+    Построение 3D графика билинейной интерполяции
+
+    Аргументы:
+        grid_x, grid_y: координаты узлов сетки
+        grid_z: значения в узлах
+        filename: имя файла для сохранения
+    """
+    # Создаём плотную сетку для интерполяции
+    x_min, x_max = min(grid_x), max(grid_x)
+    y_min, y_max = min(grid_y), max(grid_y)
+
+    x_dense = np.linspace(x_min, x_max, 50)
+    y_dense = np.linspace(y_min, y_max, 50)
+    X, Y = np.meshgrid(x_dense, y_dense)
+
+    # Вычисляем интерполированные значения
+    Z = np.zeros_like(X)
+    for i in range(len(x_dense)):
+        for j in range(len(y_dense)):
+            Z[j, i] = bilinear_interpolation(x_dense[i], y_dense[j],
+                                            grid_x, grid_y, grid_z)
+
+    # Создаём 3D график
+    fig = plt.figure(figsize=(12, 5))
+
+    # 3D поверхность
+    ax1 = fig.add_subplot(121, projection='3d')
+    surf = ax1.plot_surface(X, Y, Z, cmap='viridis', alpha=0.8, edgecolor='none')
+
+    # Исходные точки сетки
+    X_grid, Y_grid = np.meshgrid(grid_x, grid_y)
+    Z_grid = np.array(grid_z).T  # Транспонируем для правильной индексации
+    ax1.scatter(X_grid, Y_grid, Z_grid, color='red', s=50, label='Узлы сетки')
+
+    ax1.set_xlabel('X', fontsize=10)
+    ax1.set_ylabel('Y', fontsize=10)
+    ax1.set_zlabel('Z', fontsize=10)
+    ax1.set_title('3D поверхность', fontsize=12, fontweight='bold')
+    ax1.legend()
+    fig.colorbar(surf, ax=ax1, shrink=0.5)
+
+    # Контурный график
+    ax2 = fig.add_subplot(122)
+    contour = ax2.contourf(X, Y, Z, levels=20, cmap='viridis')
+    ax2.scatter(X_grid, Y_grid, color='red', s=50, zorder=5, label='Узлы сетки')
+    ax2.set_xlabel('X', fontsize=10)
+    ax2.set_ylabel('Y', fontsize=10)
+    ax2.set_title('Контурный график', fontsize=12, fontweight='bold')
+    ax2.legend()
+    fig.colorbar(contour, ax=ax2)
+
+    plt.tight_layout()
+
+    # Сохраняем график
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    filepath = os.path.join(script_dir, filename)
+    plt.savefig(filepath, dpi=150, bbox_inches='tight')
+    plt.close()
+
+    print(f"\n✓ График сохранён: {filepath}")
+
+    return filepath
 
 
 # === КОНСОЛЬНЫЙ ИНТЕРФЕЙС ===
@@ -192,6 +263,17 @@ def main():
         grid_x, grid_y, grid_z = demo_mode()
     else:
         grid_x, grid_y, grid_z = input_grid()
+
+    # Построение и сохранение графика
+    print("\nПостроение графика...")
+    try:
+        plot_bilinear_interpolation(grid_x, grid_y, grid_z)
+    except Exception as e:
+        print(f"⚠ Ошибка при построении графика: {e}")
+        print("  Возможно, не установлены библиотеки matplotlib или numpy.")
+        print("  Установите их командами:")
+        print("    pip install matplotlib")
+        print("    pip install numpy")
 
     print("\n" + "=" * 60)
     print("ИНТЕРПОЛЯЦИЯ ЗНАЧЕНИЙ".center(60))
